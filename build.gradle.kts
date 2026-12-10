@@ -12,7 +12,7 @@ configurations.named(demo.implementationConfigurationName) {
 }
 
 dependencies {
-    api(libs.rivet.core)
+    implementation(libs.rivet.core)
 
     "demoImplementation"(libs.rivet.backend.awt)
 }
