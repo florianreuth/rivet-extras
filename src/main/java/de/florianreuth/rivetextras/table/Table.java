@@ -123,18 +123,22 @@ public class Table<E> extends ParentContainer {
         for (final TableColumn<E> column : this.columns) {
             column.width().syncListener().add(width -> {
                 this.columnWidthVersion++;
-                this.invalidateCellLayouts();
+                this.invalidateRowLayouts();
             });
         }
-        this.cellPadding.changeListener().add(padding -> this.invalidateCellLayouts());
-        this.minColumnWidth.changeListener().add(width -> this.invalidateCellLayouts());
+        this.cellPadding.changeListener().add(padding -> this.invalidateRowLayouts());
+        this.minColumnWidth.changeListener().add(width -> this.invalidateRowLayouts());
     }
 
     /**
-     * Invalidates the header and rows too, their cached layouts depend on the column widths and padding of the table.
+     * Invalidates the header and rows, their cached layouts depend on the column widths and padding of the table.
      */
-    private void invalidateCellLayouts() {
-        this.invalidateLayoutTree();
+    private void invalidateRowLayouts() {
+        this.header.invalidateLayout();
+        for (final Component row : this.rows.children()) {
+            row.invalidateLayout();
+        }
+        this.rows.invalidateLayout();
         this.invalidateLayout();
     }
 
@@ -490,7 +494,7 @@ public class Table<E> extends ParentContainer {
         if (size.width() != this.layoutWidth) {
             this.layoutWidth = size.width();
             // The body is measured with unbounded constraints, cached row heights would not notice the width change
-            this.invalidateLayoutTree();
+            this.invalidateRowLayouts();
         }
         this.headerHeight = Math.min(size.height(), this.header.idealSize(size).clamp(this.header).height());
         this.body.layout(new Size(size.width(), size.height() - this.headerHeight));
